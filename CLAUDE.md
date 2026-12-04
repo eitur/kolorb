@@ -62,7 +62,12 @@
 7. **每一步開始前或卡住時,先用中文簡單說一兩句你在做什麼/遇到什麼問題**,不要悶著做完一大段才回報。
 
 ## 進度
-- 目前階段:A(進行中)
-- 專案原本放在 iCloud Drive 路徑(`.../취직 준비/colorb`),因為 iCloud 會把檔案收成「dataless」空殼造成同步問題,已經整個搬到本機 `/Users/tingyu/Github/kolorb`,專案也順便改名 colorb → kolorb。iCloud 那邊的舊資料夾暫時還留著,確認新的沒問題後再清掉。
-- 已完成:Next.js 16.5 + TypeScript + Tailwind 骨架、next-intl 三語路由([locale] + proxy.ts)、Vitest 測試環境、`src/data/{types,questions,config}.ts` 與 `src/lib/scoring.ts` 計分純函式(草稿,待使用者 review)。
-- 下一步:使用者 review 計分邏輯 → 寫 `scoring.test.ts` → git commit → 推到 GitHub(帳號 eitur,已登入 gh CLI)。
+- 目前階段:A(計分)已完成,可以開始 B(介面)。
+- 專案路徑:`/Users/tingyu/Github/kolorb`(本機,不放 iCloud,避免同步問題)。GitHub:https://github.com/eitur/kolorb (public)。
+- 已完成:
+  - Next.js 16.5 + TypeScript + Tailwind 骨架、next-intl 三語路由([locale] + proxy.ts)、Vitest 測試環境。
+  - `src/data/{types,questions,config}.ts`:10 題資料(每題 4 個選項對應四季)、第二型門檻設定(gap ≤ 2)。
+  - `src/lib/scoring.ts`:計分純函式(`computeSeasonScores`、`pickResult`、`scoreQuiz`),平手用 SEASONS 陣列順序 tie-break。
+  - `src/lib/scoring.test.ts`:7 個測試,涵蓋典型答案、平手、門檻邊界(gap=2 顯示/gap=3 不顯示)。全數通過,`npm run build`、`npm run lint` 也都過。
+  - 兩個 git commit 已推上 GitHub(先骨架、後計分邏輯,分開兩筆)。
+- 下一步(階段 B):把題目文字放進 `messages/*.json`(Quiz 命名空間),做「一次一題、可上一頁」的問卷頁面跟結果頁,手機上要能從頭走到結果頁。
