@@ -62,16 +62,18 @@
 7. **每一步開始前或卡住時,先用中文簡單說一兩句你在做什麼/遇到什麼問題**,不要悶著做完一大段才回報。
 
 ## 進度
-- 目前階段:B(介面)進行中,問卷流程主體已經做完並通過使用者手動測試。
-- 專案路徑:`/Users/tingyu/Github/kolorb`(本機,不放 iCloud,避免同步問題)。GitHub:https://github.com/eitur/kolorb (public)。
+- 目前階段:C(多語系與上線)完成標準已達成,可以開始 D(資料與收尾)。
+- 專案路徑:`/Users/tingyu/Github/kolorb`(本機,不放 iCloud,避免同步問題)。
+  - GitHub:https://github.com/eitur/kolorb (public)
+  - 正式環境網址:**https://kolorb.vercel.app**(Vercel 專案已連動 GitHub,之後 push 到 main 會自動部署)
 - 已完成:
   - Next.js 16.5 + TypeScript + Tailwind 骨架、next-intl 三語路由([locale] + proxy.ts)、Vitest 測試環境。
   - `src/data/{types,questions,config}.ts`:10 題資料(每題 4 個選項對應四季)、第二型門檻設定(gap ≤ 2)。
   - `src/lib/scoring.ts` + `scoring.test.ts`:計分純函式,7 個測試涵蓋典型答案、平手、門檻邊界,全數通過。
   - `src/i18n/messages.test.ts`:自動檢查三語 `messages/*.json` 的 key 是否完全對齊(用遞迴攤平比對)。
-  - `messages/*.json`:補上 10 題的三語文字(`Quiz` 命名空間)跟四季型名稱/說明/免責聲明(`Result` 命名空間)。
-  - `src/components/QuizFlow.tsx` + `QuizResult.tsx`:一次顯示一題、可上一題、答完自動顯示結果的問卷元件,已手動測過三語版本跟手機寬度。
+  - `messages/*.json`:10 題的三語文字(`Quiz` 命名空間)跟四季型名稱/說明/免責聲明(`Result` 命名空間)。
+  - `src/components/QuizFlow.tsx` + `QuizResult.tsx`:一次顯示一題、可上一題、答完自動顯示結果,已手動測過三語版本跟手機寬度。
   - `src/app/[locale]/quiz/page.tsx`:問卷頁面路由,首頁按鈕已連過去。
-  - 五個 git commit 已推上 GitHub(骨架 → 計分邏輯 → 進度筆記 → 題目文字+一致性測試 → 問卷頁面)。
-- 下一步(階段 B 剩餘):考慮要不要讓答題進度在重新整理頁面後還留著(目前是存在 React state,重新整理會重置);之後可以評估要不要加上頁面間過場動畫、或者先直接進入階段 C(多語系上線到 Vercel)。
-- 下一步(階段 B):把題目文字放進 `messages/*.json`(Quiz 命名空間),做「一次一題、可上一頁」的問卷頁面跟結果頁,手機上要能從頭走到結果頁。
+  - Vercel 專案 `kolorb` 已建立並連動 GitHub repo,正式環境三語路由跟問卷頁都用 curl 驗證過回應 200、內容正確。
+  - 六個 git commit 已推上 GitHub(骨架 → 計分邏輯 → 進度筆記 → 題目文字+一致性測試 → 問卷頁面 → 進度筆記)。
+- 下一步(階段 D):存回饋機制(目前完全沒有,之後才會接 Supabase)、寫 README、補設計說明文件,目標是 3 分鐘內能完整講完這個專案。另外可以評估的小優化:重新整理頁面會重置問卷進度(目前用 React state,沒有存到任何地方),要不要接受這個限制或用 sessionStorage 補。
