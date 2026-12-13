@@ -1,18 +1,42 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { SITE_URL } from "@/data/config";
 import { routing } from "@/i18n/routing";
+import { OPEN_GRAPH_LOCALES } from "@/lib/seo";
 import "../globals.css";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export const metadata: Metadata = {
-  title: "個人色彩測試 Personal Color Test",
-  description: "A quick personal color (퍼스널컬러) quiz in zh-TW / zh-CN / ko.",
-};
+// Title and description come from messages/<locale>.json ("Metadata"), so
+// each language gets its own. Canonical/hreflang are NOT set here: they
+// differ per page, so each page sets its own (see buildAlternates).
+export async function generateMetadata({
+  params,
+}: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  const title = t("title");
+  const description = t("description");
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title,
+    description,
+    openGraph: {
+      type: "website",
+      siteName: "kolorb",
+      title,
+      description,
+      locale: OPEN_GRAPH_LOCALES[locale],
+    },
+  };
+}
 
 export default async function LocaleLayout({
   children,
