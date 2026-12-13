@@ -72,15 +72,33 @@ They meet only through shared ids such as `q3`, option `b`, or `spring`. The qui
 **Decision:** The locale is the first URL segment (`/zh-TW`, `/zh-CN`, `/ko`), handled by next-intl. A proxy adds the default locale when it is missing.
 **Why:** Every page is statically generated per language and each language has its own shareable URL, so the URL is the single source of truth for which language is showing.
 
-## 9. Privacy
+## 9. Per-language SEO metadata
+
+**Decision:** Title, description and Open Graph text come from a `Metadata` namespace in `messages/*.json`, so each language has its own. Canonical and hreflang links are built per page by a pure function, `buildAlternates` (`src/lib/seo.ts`).
+**Why per page, not in the layout:** Metadata set in a layout is inherited by every page below it. A layout-level canonical of `/zh-TW` would make `/zh-TW/quiz` claim the home page is its original. Each page declares its own address instead, and each language's canonical points at itself (the three languages are translations, not duplicates); hreflang links them to each other.
+**Alternatives:** Keep one fixed title (the earlier state: Korean visitors saw a Chinese/English title in search results), or generate a sitemap with language alternates (not done).
+**Why it works without JavaScript:** Pages are rendered on the server, so the HTML a crawler receives already contains the text. I checked this by fetching the live pages with `curl` (no JavaScript) and finding the headings and the first question in the response.
+**Limits:** `SITE_URL` is a constant in `src/data/config.ts` (one production domain for now); there is no Open Graph preview image yet; search ranking depends on factors outside the code and is not guaranteed.
+
+## 10. Result palette
+
+**Decision:** Each season has five representative colors in `src/data/seasonPalettes.ts`, shown as decorative swatches under the result text. Only the primary season's palette is shown.
+**Why data, not messages:** Colors need no translation, so they sit in the data layer next to the questions.
+**Accessibility:** The swatches are `aria-hidden`. The result is still stated in words, so nothing depends on seeing color.
+**Honest limitation:** The colors are illustrative impressions of each season (warm and bright, cool and soft, warm and deep, cool and high-contrast), not a professional palette. This matches the "preliminary reference" disclaimer on the page.
+**Testing:** A test checks that every season has a palette, the same number of swatches, valid `#RRGGBB` codes and no duplicates, because a typo in a color code would fail silently in the browser.
+
+## 11. Privacy
 
 **Decision:** Send nothing to a server for now. Answers stay in the user's own browser (`sessionStorage`) and disappear when the tab closes. When feedback is added it will be anonymous free text: no names, emails, IPs, photos, or camera access.
 **Why:** The quiz does not need identity, so storing none removes a whole class of risk.
 
-## 10. Testing approach
+## 12. Testing approach
 
 - **Scoring:** typical answer set, exact tie, and both sides of the secondary-type threshold.
-- **Translations:** key parity across all languages.
+- **Translations:** key parity across all languages (this also covers the SEO text).
+- **SEO helper:** canonical and hreflang paths for the home page and a sub-page.
+- **Palettes:** valid color codes, equal counts, no duplicates.
 - **Saved answers:** `parseSavedAnswers` is tested for nothing saved, valid data, broken JSON, wrong shapes, unknown questions, and unknown options.
 - **Not covered yet:** UI behaviour of `QuizFlow`, including the restore-on-refresh effect (I click through it by hand); there is no component test setup.
 
