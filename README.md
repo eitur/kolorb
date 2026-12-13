@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# kolorb
 
-## Getting Started
+A three-language (Traditional Chinese / Simplified Chinese / Korean) personal color quiz. Answer 10 questions and get one of four seasonal types (spring, summer, autumn, winter), plus an "also close to..." second type when the result is a near tie.
 
-First, run the development server:
+**Live demo:** https://kolorb.vercel.app
+
+> The result is a quick, preliminary reference based on simple vote counting. It is **not** a professional color analysis, and the result page says so.
+
+## How the result is calculated
+
+1. Every question has four options, and each option gives 1 point to one season.
+2. The season with the most points is the primary type.
+3. If the runner-up is within 2 points of the winner, it is shown as "also close to...". The threshold lives in [`src/data/config.ts`](src/data/config.ts).
+4. Exact ties are broken by a fixed order (spring, summer, autumn, winter), so the same answers always produce the same result.
+
+The scoring is a pure function ([`src/lib/scoring.ts`](src/lib/scoring.ts)): answers in, scores and result out. It knows nothing about screens or languages.
+
+## Design choices
+
+The code is split into three layers that only meet through shared ids (`q3`, `spring`, ...):
+
+| Layer | Where | What it knows |
+| --- | --- | --- |
+| Text | `messages/*.json` | What each question and result says, per language |
+| Data | `src/data/` | Which option gives points to which season |
+| Logic | `src/lib/scoring.ts` | How to turn answers into a result |
+
+Why this way:
+
+- Adding a language means adding one JSON file. Scoring and question data are untouched.
+- Changing the weights or the "close to" threshold does not touch any UI or translation.
+- The scoring function is easy to test because it has no dependencies on React, routing, or text.
+- A test ([`src/i18n/messages.test.ts`](src/i18n/messages.test.ts)) checks that all three language files have exactly the same keys, so a missing translation fails the test suite instead of showing up as a blank on the page.
+
+## Tech stack
+
+- [Next.js](https://nextjs.org) 16 (App Router) with React 19 and TypeScript
+- [Tailwind CSS](https://tailwindcss.com) 4
+- [next-intl](https://next-intl.dev) for locale routing (`/zh-TW`, `/zh-CN`, `/ko`) and translations
+- [Vitest](https://vitest.dev) for tests
+- Deployed on [Vercel](https://vercel.com), auto-deployed from `main`
+
+## Run it locally
+
+Requires Node.js 20.9 or newer (developed on Node 24).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm test         # unit tests
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Project structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+messages/            Translations (zh-TW, zh-CN, ko)
+src/
+  app/[locale]/      Pages: home and quiz
+  components/        QuizFlow (one question at a time) and QuizResult
+  data/              Question ids, option weights, thresholds, types
+  i18n/              Locale routing and request config, translation key test
+  lib/               Scoring logic and its tests
+  proxy.ts           Adds the locale prefix to URLs that lack one
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Privacy
 
-## Learn More
+The app currently collects and stores nothing. Answers live only in the browser tab's memory, so refreshing the page restarts the quiz. It never uses the camera or asks for photos or personal details.
 
-To learn more about Next.js, take a look at the following resources:
+## Known limitations and roadmap
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Quiz progress is lost on refresh (no persistence yet).
+- Planned: an optional, anonymous feedback form stored in Supabase (no names, emails, or other identifying data), with input validated using zod.
+- Possible later: AI-written explanation text for the result page. AI would only write wording; the type itself will always come from the deterministic scoring function.
