@@ -1,5 +1,7 @@
 # kolorb
 
+[![CI](https://github.com/eitur/kolorb/actions/workflows/ci.yml/badge.svg)](https://github.com/eitur/kolorb/actions/workflows/ci.yml)
+
 A three-language (Traditional Chinese / Simplified Chinese / Korean) personal color quiz. Answer 10 questions and get one of four seasonal types (spring, summer, autumn, winter), plus an "also close to..." second type when the result is a near tie, and a small color palette for the result. Each language has its own page title, description and hreflang links for search engines.
 
 **Live demo:** https://kolorb.vercel.app
@@ -38,6 +40,7 @@ Why this way:
 - [Tailwind CSS](https://tailwindcss.com) 4
 - [next-intl](https://next-intl.dev) for locale routing (`/zh-TW`, `/zh-CN`, `/ko`) and translations
 - [Vitest](https://vitest.dev) for tests
+- [GitHub Actions](https://docs.github.com/actions) CI: lint, type check, tests and a production build on every push and pull request
 - Deployed on [Vercel](https://vercel.com), auto-deployed from `main`
 
 ## Run it locally
@@ -49,6 +52,7 @@ npm install
 npm run dev      # http://localhost:3000
 npm test         # unit tests
 npm run lint
+npm run typecheck
 npm run build
 ```
 

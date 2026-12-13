@@ -102,6 +102,14 @@ They meet only through shared ids such as `q3`, option `b`, or `spring`. The qui
 - **Saved answers:** `parseSavedAnswers` is tested for nothing saved, valid data, broken JSON, wrong shapes, unknown questions, and unknown options.
 - **Not covered yet:** UI behaviour of `QuizFlow`, including the restore-on-refresh effect (I click through it by hand); there is no component test setup.
 
+## 13. Continuous integration
+
+**Decision:** A GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request: `npm ci`, lint, type check, tests, production build, in that order. It has read-only access to the repository.
+**Why:** The checks used to run only on my machine. A clean machine proves the project works from nothing but the repository, and a red or green badge on the README shows it at a glance.
+**Why `npm ci`, not `npm install`:** It installs exactly what `package-lock.json` says and fails if `package.json` and the lock file disagree, so CI and local installs match.
+**What it caught on its first run:** `PageProps` and `LayoutProps` are types that Next.js generates, not types in my code. They existed on my machine because I had run the dev server many times, but not on a fresh checkout, so `tsc` failed. I reproduced it in a fresh clone, then changed the `typecheck` script to `next typegen && tsc --noEmit`. This is the kind of "works on my machine" gap CI is for.
+**Not done:** Vercel deploys on every push as currently configured and does not wait for CI, so a red CI does not block a deployment. There is no test coverage report and no component tests (see section 12).
+
 ## A 3-minute walkthrough
 
 1. **What it is (20s):** A three-language personal color quiz. Ten questions, four seasonal types, an "also close to" second type. Live at kolorb.vercel.app.
