@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { QUESTIONS } from "@/data/questions";
 import { scoreQuiz } from "@/lib/scoring";
+import { ANSWERS_STORAGE_KEY, parseSavedAnswers } from "@/lib/savedAnswers";
 import type { Answers } from "@/data/types";
 import QuizResult from "./QuizResult";
 
@@ -13,6 +14,27 @@ export default function QuizFlow() {
   const t = useTranslations("Quiz");
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
+  const [hasLoadedSavedAnswers, setHasLoadedSavedAnswers] = useState(false);
+
+  // Runs once, after the first paint in the browser: restore answers kept
+  // across a page refresh. (sessionStorage does not exist on the server, so
+  // this cannot happen while the page is first rendered.)
+  useEffect(() => {
+    // Intentional: this is a one-time sync from an external system
+    // (browser storage) into React state, and it must happen after mount to
+    // avoid a server/browser rendering mismatch.
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setAnswers(parseSavedAnswers(sessionStorage.getItem(ANSWERS_STORAGE_KEY)));
+    setHasLoadedSavedAnswers(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  // Save after every change, but only once the restore above has finished,
+  // otherwise the initial empty answers would wipe what was saved.
+  useEffect(() => {
+    if (!hasLoadedSavedAnswers) return;
+    sessionStorage.setItem(ANSWERS_STORAGE_KEY, JSON.stringify(answers));
+  }, [answers, hasLoadedSavedAnswers]);
 
   const isFinished = stepIndex >= QUESTIONS.length;
 
