@@ -1,0 +1,93 @@
+# Design notes
+
+Why kolorb is built the way it is: each decision, the alternatives I considered, and what I gave up.
+
+## 1. Four seasons, not twelve
+
+**Decision:** Four types (spring, summer, autumn, winter).
+**Alternative:** The 12-tone system used by many Korean personal color services.
+**Trade-off:** Four types keep the question set, the scoring, and the translated result text small enough to get right and test properly. Twelve types would roughly triple the content to write in three languages. The data model does not prevent adding more later.
+
+## 2. Simple vote counting
+
+**Decision:** Each option gives 1 point to one season. The highest total wins.
+**Alternative:** Weighted scoring where one option can split points across several seasons.
+**Trade-off:** Plain counting is easy to explain, easy to reason about, and easy to test with exact expected numbers. It is also less nuanced. The `weights` field on an option already allows split votes (`{ spring: 1, autumn: 0.5 }`), so moving to weighted scoring is a data change, not a code change.
+**Honest limitation:** The questions are common, generic heuristics. I verified that the code scores them correctly; I did not validate them as a color-analysis method. That is why the UI calls the result a preliminary reference.
+
+## 3. Scoring is a pure function
+
+**Decision:** `scoreQuiz(answers)` takes answers and returns scores plus a primary and optional secondary type. No React, no routing, no text, no I/O.
+**Why:** The same input always gives the same output, so it can be unit-tested without a browser. It also means AI (planned, optional) can only ever write wording around a result; it can never decide the type.
+**Related:** `scoring.ts` skips unanswered or unknown ids instead of throwing. Checking input belongs at the boundary, not inside the scoring maths: restored answers are already validated with zod (see section 7), and the same approach will be used for feedback sent to a server.
+
+## 4. Text, data, and logic are separate, joined by ids
+
+**Decision:**
+
+- `messages/*.json` holds all display text.
+- `src/data/questions.ts` holds only question ids and option weights.
+- `src/lib/scoring.ts` holds the logic.
+
+They meet only through shared ids such as `q3`, option `b`, or `spring`. The quiz component looks up `Quiz.q3.text` for the words and `questions.ts` for the points.
+**Alternative:** Put question text and weights in one object per question.
+**Trade-off:** One object per question is easier to read at a glance, but then every translation edit touches scoring data, and a typo in one language could silently change scoring. With separate layers, adding a language is one new JSON file.
+**Safety net:** `src/i18n/messages.test.ts` flattens each language file into a sorted list of key paths and asserts all three are identical, so a missing or misspelled key fails the tests.
+
+## 5. The "also close to" rule
+
+**Decision:** Show the runner-up when its score is within `SECONDARY_TYPE_MAX_GAP` (2 points) of the winner and is above zero. The threshold is in `src/data/config.ts`.
+**Why a config value:** Tuning how generous the "close" rule is should not require touching logic.
+**Testing:** There are tests at exactly the threshold (gap of 2, shown) and just past it (gap of 3, hidden), to pin down `<=` versus `<`. Those boundary tests pass the threshold as a literal argument instead of importing the config constant, so that changing the config later cannot silently move the boundary the test is checking. A separate end-to-end test uses the real default.
+
+## 6. Deterministic tie-breaking
+
+**Decision:** When scores tie, the earlier season in `SEASONS` wins (spring, summer, autumn, winter).
+**Alternative:** Random choice, or showing both.
+**Trade-off:** A fixed order is arbitrary but reproducible: the same answers always give the same result, which makes the behaviour testable. In an exact tie the runner-up is within the gap, so the user still sees both types.
+
+## 7. Quiz state lives in the browser, on one route
+
+**Decision:** `QuizFlow` is a client component. The current question and the answers so far are React state; there is one `/quiz` URL, and the result is shown by the same component once the last question is answered. The answers (not the current position) are also copied to `sessionStorage`, so a refresh keeps them.
+**Alternatives:**
+
+| Option | Gain | Cost |
+| --- | --- | --- |
+| One URL per question | Browser back button and deep links work | More routing and state-sharing code |
+| Persist to `sessionStorage` (chosen, answers only) | Survives refresh, nothing leaves the browser | Extra code, edge cases (below) |
+| Store on a server | Survives device changes | Needs a database, which phase 1 deliberately avoids |
+
+**Why only answers, and why `sessionStorage`:** After a refresh the user restarts at question 1 with their choices still selected. That is enough to avoid redoing the quiz, and it avoids the extra edge cases of restoring a position. `sessionStorage` clears when the tab closes, which suits an anonymous quiz better than `localStorage`, which would keep data indefinitely.
+**Edge cases handled:**
+
+- Storage is read in a `useEffect` after the first render, not in the `useState` initial value. The server has no `sessionStorage`, and rendering different content on the server and in the browser causes a hydration mismatch.
+- Saving is blocked until the restore has finished, otherwise the initial empty answers would overwrite the saved ones.
+- Saved data is never trusted: `parseSavedAnswers` (`src/lib/savedAnswers.ts`) parses the JSON safely, checks the shape with zod, then keeps only entries whose question exists and whose option id belongs to that question. This covers hand-edited storage and data left by an older version of the quiz.
+- ESLint's `react-hooks/set-state-in-effect` rule flags the restore effect. I disabled it for that one effect with a comment, because syncing from an external system once after mount is the intended use of an effect here.
+
+**Trade-off:** Still a client-side convenience, not a guarantee: if the browser blocks storage, the quiz works but forgets answers on refresh.
+
+## 8. i18n through the URL
+
+**Decision:** The locale is the first URL segment (`/zh-TW`, `/zh-CN`, `/ko`), handled by next-intl. A proxy adds the default locale when it is missing.
+**Why:** Every page is statically generated per language and each language has its own shareable URL, so the URL is the single source of truth for which language is showing.
+
+## 9. Privacy
+
+**Decision:** Send nothing to a server for now. Answers stay in the user's own browser (`sessionStorage`) and disappear when the tab closes. When feedback is added it will be anonymous free text: no names, emails, IPs, photos, or camera access.
+**Why:** The quiz does not need identity, so storing none removes a whole class of risk.
+
+## 10. Testing approach
+
+- **Scoring:** typical answer set, exact tie, and both sides of the secondary-type threshold.
+- **Translations:** key parity across all languages.
+- **Saved answers:** `parseSavedAnswers` is tested for nothing saved, valid data, broken JSON, wrong shapes, unknown questions, and unknown options.
+- **Not covered yet:** UI behaviour of `QuizFlow`, including the restore-on-refresh effect (I click through it by hand); there is no component test setup.
+
+## A 3-minute walkthrough
+
+1. **What it is (20s):** A three-language personal color quiz. Ten questions, four seasonal types, an "also close to" second type. Live at kolorb.vercel.app.
+2. **The core idea (60s):** Text, data, and logic are separate layers joined by ids. Scoring is a pure function, so it is deterministic and testable; the threshold and weights are data, not code.
+3. **Proving it works (40s):** Unit tests cover typical, tied, and boundary cases. A second test fails the test suite if the three language files' keys drift apart.
+4. **A deliberate trade-off (30s):** Quiz state is plain React state on one route, with only the answers mirrored to `sessionStorage`. A refresh keeps your choices, nothing leaves the browser, and I treat whatever is in storage as untrusted input, checked with zod. A database or URL-per-question would add complexity this phase does not need.
+5. **What is next (30s):** Anonymous feedback in Supabase with zod validation at the boundary; AI only for wording, never for deciding the type.

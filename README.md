@@ -61,16 +61,16 @@ src/
   components/        QuizFlow (one question at a time) and QuizResult
   data/              Question ids, option weights, thresholds, types
   i18n/              Locale routing and request config, translation key test
-  lib/               Scoring logic and its tests
+  lib/               Scoring logic, saved-answer restore (zod-checked), and their tests
   proxy.ts           Adds the locale prefix to URLs that lack one
 ```
 
 ## Privacy
 
-The app currently collects and stores nothing. Answers live only in the browser tab's memory, so refreshing the page restarts the quiz. It never uses the camera or asks for photos or personal details.
+The app sends nothing to any server and has no database. Your answers are kept only in your own browser's `sessionStorage`, so they survive a page refresh but disappear when you close the tab. It never uses the camera or asks for photos or personal details.
 
 ## Known limitations and roadmap
 
-- Quiz progress is lost on refresh (no persistence yet).
-- Planned: an optional, anonymous feedback form stored in Supabase (no names, emails, or other identifying data), with input validated using zod.
+- After a refresh the quiz restarts at question 1 with your earlier answers still selected (only answers are saved, not the current position). Closing the tab clears them.
+- Planned: an optional, anonymous feedback form stored in Supabase (no names, emails, or other identifying data), with input validated using zod on the server.
 - Possible later: AI-written explanation text for the result page. AI would only write wording; the type itself will always come from the deterministic scoring function.
