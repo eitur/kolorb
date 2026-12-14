@@ -62,7 +62,7 @@
 7. **每一步開始前或卡住時,先用中文簡單說一兩句你在做什麼/遇到什麼問題**,不要悶著做完一大段才回報。
 
 ## 進度
-- 目前階段:D(資料與收尾)進行中。README、設計說明、重新整理保留答案、三語 SEO、結果頁色票已完成;GitHub Actions CI 已完成;還沒做:存回饋(Supabase)、韓文簡介。
+- 目前階段:D(資料與收尾)進行中。README、設計說明、重新整理保留答案、三語 SEO、結果頁色票已完成;GitHub Actions CI 已完成;韓文簡介(README.ko.md,精簡版)已完成;還沒做:存回饋(Supabase)。
 - 專案路徑:`/Users/tingyu/Github/kolorb`(本機,不放 iCloud,避免同步問題)。
   - GitHub:https://github.com/eitur/kolorb (public)
   - 正式環境網址:**https://kolorb.vercel.app**(Vercel 專案已連動 GitHub,之後 push 到 main 會自動部署)
@@ -81,4 +81,5 @@
   - 三語 SEO:`messages/*.json` 新增 `Metadata`(title/description),`layout.tsx` 用 `generateMetadata` 產生 title/Open Graph;canonical + hreflang 由 `src/lib/seo.ts` 的 `buildAlternates` 依頁面產生(不放 layout,避免 /quiz 繼承首頁的 canonical)。`SITE_URL` 在 `config.ts`。尚未做 Open Graph 預覽圖。
   - 結果頁色票:`src/data/seasonPalettes.ts`(每型 5 色,示意用,非專業色盤)+ 測試;`QuizResult.tsx` 以裝飾色塊顯示(aria-hidden)。
   - GitHub Actions CI(`.github/workflows/ci.yml`):push main / PR 時跑 npm ci → lint → typecheck → test → build,權限只讀。首次運行抓到 `PageProps` 型別是 Next 產生的,乾淨環境找不到,已把 `typecheck` 改成 `next typegen && tsc --noEmit`。README 有 CI 徽章。
-- 下一步(依職缺表整理的建議順序,待使用者決定):韓文簡介(README)→ 存回饋(Supabase,需先討論欄位、RLS、限流、是否加套件)。
+  - `README.ko.md`(韓文精簡版,README 最上方互相連結);草稿由 AI 撰寫,投遞前需使用者(或母語者)校對。
+- 下一步(依職缺表整理的建議順序,待使用者決定):存回饋(Supabase,需先討論欄位、RLS、限流、是否加套件)。

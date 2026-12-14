@@ -1,5 +1,7 @@
 # kolorb
 
+**English** | [한국어](README.ko.md)
+
 [![CI](https://github.com/eitur/kolorb/actions/workflows/ci.yml/badge.svg)](https://github.com/eitur/kolorb/actions/workflows/ci.yml)
 
 A three-language (Traditional Chinese / Simplified Chinese / Korean) personal color quiz. Answer 10 questions and get one of four seasonal types (spring, summer, autumn, winter), plus an "also close to..." second type when the result is a near tie, and a small color palette for the result. Each language has its own page title, description and hreflang links for search engines.
