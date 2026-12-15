@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/eitur/kolorb/actions/workflows/ci.yml/badge.svg)](https://github.com/eitur/kolorb/actions/workflows/ci.yml)
 
-A three-language (Traditional Chinese / Simplified Chinese / Korean) personal color quiz. Answer 10 questions and get one of four seasonal types (spring, summer, autumn, winter), plus an "also close to..." second type when the result is a near tie, and a small color palette for the result. Each language has its own page title, description and hreflang links for search engines.
+A three-language (Traditional Chinese / Simplified Chinese / Korean) personal color quiz. Answer 10 questions and get one of four seasonal types (spring, summer, autumn, winter), plus an "also close to..." second type when the result is a near tie, a small color palette for the result, and a share link for each result. Each language has its own page title, description and hreflang links for search engines.
 
 **Live demo:** https://kolorb.vercel.app
 
@@ -63,7 +63,7 @@ npm run build
 ```
 messages/            Translations (zh-TW, zh-CN, ko)
 src/
-  app/[locale]/      Pages: home and quiz
+  app/[locale]/      Pages: home, quiz, and shared result
   components/        QuizFlow (one question at a time) and QuizResult
   data/              Question ids, option weights, thresholds, season palettes, types
   i18n/              Locale routing and request config, translation key test
@@ -78,6 +78,7 @@ The app sends nothing to any server and has no database. Your answers are kept o
 ## Known limitations and roadmap
 
 - There is no Open Graph preview image yet, so shared links show text only.
+- There is no language switcher: a shared link opens in the language it was shared in.
 - After a refresh the quiz restarts at question 1 with your earlier answers still selected (only answers are saved, not the current position). Closing the tab clears them.
 - Planned: an optional, anonymous feedback form stored in Supabase (no names, emails, or other identifying data), with input validated using zod on the server.
 - Possible later: AI-written explanation text for the result page. AI would only write wording; the type itself will always come from the deterministic scoring function.

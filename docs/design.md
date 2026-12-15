@@ -108,6 +108,7 @@ They meet only through shared ids such as `q3`, option `b`, or `spring`. The qui
 - **SEO helper:** canonical and hreflang paths for the home page and a sub-page.
 - **Palettes:** valid color codes, equal counts, no duplicates.
 - **Quiz progress:** the progress percentage and the auto-advance rule, including the first, last and out-of-range cases.
+- **Share links:** season validation (valid, wrong case, non-text input), path building, and the exact list of 12 pre-built pages.
 - **Saved answers:** `parseSavedAnswers` is tested for nothing saved, valid data, broken JSON, wrong shapes, unknown questions, and unknown options.
 - **Not covered yet:** UI behaviour of `QuizFlow`, including the restore-on-refresh effect (I click through it by hand); there is no component test setup.
 
@@ -118,6 +119,22 @@ They meet only through shared ids such as `q3`, option `b`, or `spring`. The qui
 **Why `npm ci`, not `npm install`:** It installs exactly what `package-lock.json` says and fails if `package.json` and the lock file disagree, so CI and local installs match.
 **What it caught on its first run:** `PageProps` and `LayoutProps` are types that Next.js generates, not types in my code. They existed on my machine because I had run the dev server many times, but not on a fresh checkout, so `tsc` failed. I reproduced it in a fresh clone, then changed the `typecheck` script to `next typegen && tsc --noEmit`. This is the kind of "works on my machine" gap CI is for.
 **Not done:** Vercel deploys on every push as currently configured and does not wait for CI, so a red CI does not block a deployment. There is no test coverage report and no component tests (see section 12).
+
+## 14. Shareable result pages
+
+**Decision:** Each season has its own result page at `/[locale]/result/[type]` (for example `/ko/result/spring`). That is 4 seasons x 3 languages = 12 pages, all generated at build time. A "share" button on the quiz result page shares the link to that page. Only the primary season is shared, so people with the same result and language share the same address.
+**Why path segments and not `?type=spring`:** A page that reads `searchParams` has to be computed for every request, because that value is only known when the request arrives. The 12 combinations are known in advance, so `generateStaticParams` lets Next.js build them all once: faster, cacheable, and fully readable by crawlers and link-preview bots. The build output confirms it: all three kinds of page are marked `●` (static), and the only `ƒ` (dynamic) entry is the proxy, not a page. I also checked that a query string on a static page is simply ignored: `/ko?type=spring&x=1` returns the normal home page.
+**Untrusted input:** Anyone can type anything into the address bar. `dynamicParams = false` makes every address outside the 12 a 404, and the page still validates `type` with `parseSeason` (zod, built from the same `SEASONS` list as the scoring code), because route params are typed as plain strings and TypeScript cannot know they are valid. Unknown languages never reach the page: the proxy redirects `/xx/...` to the default language prefix, which then 404s.
+**Privacy:** The address contains only the season, never answers or any identifier, so nobody can tell who shared a link. Anyone can also type a result address by hand; that is harmless because the page claims nothing about a person.
+**Share button:** If the browser has the Web Share API it opens the device share sheet; otherwise the link is copied to the clipboard (feature detection with a fallback). Closing the share sheet throws `AbortError`, which is treated as the user changing their mind, not as an error. The "copied" and "could not copy" messages use `role="status"` so screen readers announce them, and the timer that hides them is cancelled on unmount (same pattern as the quiz auto-advance).
+**Metadata:** Each result page has its own translated title and description plus canonical and hreflang links built by `buildAlternates`. A page's `openGraph` replaces the layout's as a whole, so the page sets all of it again.
+**Testing:** `parseSeason`, `buildResultPath` and `getResultStaticParams` are pure functions with tests (valid and invalid values, non-text input, the exact 12 combinations). I ran a production build and fetched the pages with `curl`, and tested the share button in a browser by replacing `navigator.share` and `navigator.clipboard` to exercise all four branches (share sheet, cancelled, copied, copy blocked). There is no component test for it yet.
+**Not done or undecided:**
+
+- No preview image yet (a generated Open Graph image is planned as a second stage; fonts for Chinese and Korean text may make it harder than it sounds).
+- No language switcher, by decision: a link shared in one language opens in that language for everyone.
+- The "also close to" type is not part of a shared link.
+- The result pages are currently indexable by search engines. Whether they should be is a separate content decision.
 
 ## A 3-minute walkthrough
 
