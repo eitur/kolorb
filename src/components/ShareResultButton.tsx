@@ -49,11 +49,10 @@ export default function ShareResultButton({ season }: { season: Season }) {
     // Feature detection: not every browser has a share sheet.
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({
-          title: seasonName,
-          text: t("text", { season: seasonName }),
-          url,
-        });
+        // Only title and url, deliberately no `text`: some share targets glue
+        // `text` onto the end of the link with no separator, which turned the
+        // address into ".../result/autumn<text>" and made it a 404.
+        await navigator.share({ title: seasonName, url });
       } catch (error) {
         // Closing the share sheet throws AbortError. That is the user
         // changing their mind, not a failure.
