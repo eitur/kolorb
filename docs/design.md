@@ -67,6 +67,14 @@ They meet only through shared ids such as `q3`, option `b`, or `spring`. The qui
 
 **Trade-off:** Still a client-side convenience, not a guarantee: if the browser blocks storage, the quiz works but forgets answers on refresh.
 
+**Answering flow (fewer taps, visible progress):** Picking an option on questions 1-9 moves on by itself after 250 ms (`AUTO_ADVANCE_DELAY_MS` in `config.ts`), so each question takes one tap instead of two. The short delay lets the user see their choice highlight before the screen changes. A progress bar sits under the "3 / 10" text.
+
+- The last question is excluded (`shouldAutoAdvance` in `src/lib/quizProgress.ts`): the result page has no back button, so an accidental tap there must not jump straight to the result. "Next" and "Back" stay, for revisiting answered questions.
+- A timer introduces two classic bugs: two quick taps would fire two timers and skip a question, and tapping "Back" right after picking an option would let the old timer push the user forward again. Every way of changing question (picking, Back, Next, leaving the page) cancels the pending timer first. The timer handle lives in a `useRef`, because changing it must not cause a re-render.
+- The progress percentage is a pure function (`progressPercent`) with boundary tests (first, middle, last, out of range, zero questions). The bar has `role="progressbar"` and reuses the translated "3 / 10" text as its accessible value text.
+- I checked the timer cases in a real browser (single tap, two quick taps, tap then Back, tap then Next, last question); there is no component test for them yet.
+- Not changed: the number of questions. Fewer questions would make the result coarser, and the "also close to" threshold is tuned for 10 questions, so that is a product decision to take separately.
+
 ## 8. i18n through the URL
 
 **Decision:** The locale is the first URL segment (`/zh-TW`, `/zh-CN`, `/ko`), handled by next-intl. A proxy adds the default locale when it is missing.
@@ -99,6 +107,7 @@ They meet only through shared ids such as `q3`, option `b`, or `spring`. The qui
 - **Translations:** key parity across all languages (this also covers the SEO text).
 - **SEO helper:** canonical and hreflang paths for the home page and a sub-page.
 - **Palettes:** valid color codes, equal counts, no duplicates.
+- **Quiz progress:** the progress percentage and the auto-advance rule, including the first, last and out-of-range cases.
 - **Saved answers:** `parseSavedAnswers` is tested for nothing saved, valid data, broken JSON, wrong shapes, unknown questions, and unknown options.
 - **Not covered yet:** UI behaviour of `QuizFlow`, including the restore-on-refresh effect (I click through it by hand); there is no component test setup.
 

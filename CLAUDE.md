@@ -82,4 +82,5 @@
   - 結果頁色票:`src/data/seasonPalettes.ts`(每型 5 色,示意用,非專業色盤)+ 測試;`QuizResult.tsx` 以裝飾色塊顯示(aria-hidden)。
   - GitHub Actions CI(`.github/workflows/ci.yml`):push main / PR 時跑 npm ci → lint → typecheck → test → build,權限只讀。首次運行抓到 `PageProps` 型別是 Next 產生的,乾淨環境找不到,已把 `typecheck` 改成 `next typegen && tsc --noEmit`。README 有 CI 徽章。
   - `README.ko.md`(韓文精簡版,README 最上方互相連結);草稿由 AI 撰寫,投遞前需使用者(或母語者)校對。
-- 下一步(依職缺表整理的建議順序,待使用者決定):存回饋(Supabase,需先討論欄位、RLS、限流、是否加套件)。
+  - 問卷改善:選項點下去 0.25 秒後自動跳下一題(第 10 題除外)+ 進度條;`src/lib/quizProgress.ts`(進度百分比、是否自動跳題)純函式 + 測試;計時器每次換題都先取消,避免連點跳題、按上一題被彈回去。已用瀏覽器實測 5 種情境。
+- 下一步(待使用者決定):①分享結果(結果頁網址 + 預覽圖,網址參數用 zod 驗證);②後端:路 1 在 kolorb 加小後端(例如一鍵回報準不準,Supabase)/ 路 2 另做後端專案(例如職缺追蹤表做成有登入的 CRUD 服務);③歷史紀錄(本機 localStorage)、穿搭推薦(輕量版)排後面。
