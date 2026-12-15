@@ -6,7 +6,7 @@ import { AUTO_ADVANCE_DELAY_MS } from "@/data/config";
 import { QUESTIONS } from "@/data/questions";
 import { progressPercent, shouldAutoAdvance } from "@/lib/quizProgress";
 import { scoreQuiz } from "@/lib/scoring";
-import { ANSWERS_STORAGE_KEY, parseSavedAnswers } from "@/lib/savedAnswers";
+import { loadSavedAnswers, saveAnswers } from "@/lib/savedAnswers";
 import type { Answers } from "@/data/types";
 import QuizResult from "./QuizResult";
 
@@ -26,7 +26,7 @@ export default function QuizFlow() {
     // (browser storage) into React state, and it must happen after mount to
     // avoid a server/browser rendering mismatch.
     /* eslint-disable react-hooks/set-state-in-effect */
-    setAnswers(parseSavedAnswers(sessionStorage.getItem(ANSWERS_STORAGE_KEY)));
+    setAnswers(loadSavedAnswers());
     setHasLoadedSavedAnswers(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
@@ -35,7 +35,7 @@ export default function QuizFlow() {
   // otherwise the initial empty answers would wipe what was saved.
   useEffect(() => {
     if (!hasLoadedSavedAnswers) return;
-    sessionStorage.setItem(ANSWERS_STORAGE_KEY, JSON.stringify(answers));
+    saveAnswers(answers);
   }, [answers, hasLoadedSavedAnswers]);
 
   // The pending "move to the next question" timer, if there is one. A ref (not

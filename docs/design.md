@@ -63,6 +63,7 @@ They meet only through shared ids such as `q3`, option `b`, or `spring`. The qui
 - Storage is read in a `useEffect` after the first render, not in the `useState` initial value. The server has no `sessionStorage`, and rendering different content on the server and in the browser causes a hydration mismatch.
 - Saving is blocked until the restore has finished, otherwise the initial empty answers would overwrite the saved ones.
 - Saved data is never trusted: `parseSavedAnswers` (`src/lib/savedAnswers.ts`) parses the JSON safely, checks the shape with zod, then keeps only entries whose question exists and whose option id belongs to that question. This covers hand-edited storage and data left by an older version of the quiz.
+- Storage itself can fail: some browser settings make even reading `window.sessionStorage` throw, and a write can fail when storage is full. `loadSavedAnswers` and `saveAnswers` catch this, so the quiz still works and only forgets answers on refresh. (An earlier version had no `try/catch` and the quiz page crashed with "This page couldn't load" when storage was blocked; the claim in this document was wrong until that was fixed.) Both functions take the storage as an argument, so tests pass fakes that throw.
 - ESLint's `react-hooks/set-state-in-effect` rule flags the restore effect. I disabled it for that one effect with a comment, because syncing from an external system once after mount is the intended use of an effect here.
 
 **Trade-off:** Still a client-side convenience, not a guarantee: if the browser blocks storage, the quiz works but forgets answers on refresh.
@@ -109,7 +110,7 @@ They meet only through shared ids such as `q3`, option `b`, or `spring`. The qui
 - **Palettes:** valid color codes, equal counts, no duplicates.
 - **Quiz progress:** the progress percentage and the auto-advance rule, including the first, last and out-of-range cases.
 - **Share links:** season validation (valid, wrong case, non-text input), path building, and the exact list of 12 pre-built pages.
-- **Saved answers:** `parseSavedAnswers` is tested for nothing saved, valid data, broken JSON, wrong shapes, unknown questions, and unknown options.
+- **Saved answers:** `parseSavedAnswers` is tested for nothing saved, valid data, broken JSON, wrong shapes, unknown questions, and unknown options; `loadSavedAnswers` and `saveAnswers` for a round trip, empty storage, blocked storage and a failing read or write.
 - **Not covered yet:** UI behaviour of `QuizFlow`, including the restore-on-refresh effect (I click through it by hand); there is no component test setup.
 
 ## 13. Continuous integration

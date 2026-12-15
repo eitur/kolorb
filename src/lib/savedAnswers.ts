@@ -40,3 +40,42 @@ export function parseSavedAnswers(
   }
   return answers;
 }
+
+/** The few Storage methods we use. Lets tests pass a fake instead of a browser. */
+type StorageLike = Pick<Storage, "getItem" | "setItem">;
+
+/**
+ * Storage is looked up lazily, inside the try/catch below, because merely
+ * touching `window.sessionStorage` can throw (for example when the browser is
+ * set to block all site data).
+ */
+type GetStorage = () => StorageLike;
+const getSessionStorage: GetStorage = () => window.sessionStorage;
+
+/**
+ * Reads the saved answers. If storage is unavailable or fails for any
+ * reason, the quiz simply starts with no saved answers instead of crashing.
+ */
+export function loadSavedAnswers(
+  getStorage: GetStorage = getSessionStorage,
+  questions: Question[] = QUESTIONS,
+): Answers {
+  try {
+    return parseSavedAnswers(getStorage().getItem(ANSWERS_STORAGE_KEY), questions);
+  } catch {
+    return {};
+  }
+}
+
+/** Saves the answers. Failing to save is not an error the user can act on. */
+export function saveAnswers(
+  answers: Answers,
+  getStorage: GetStorage = getSessionStorage,
+): void {
+  try {
+    getStorage().setItem(ANSWERS_STORAGE_KEY, JSON.stringify(answers));
+  } catch {
+    // Storage is blocked or full. The quiz still works; the answers just are
+    // not kept across a page refresh.
+  }
+}
