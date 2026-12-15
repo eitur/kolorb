@@ -12,3 +12,10 @@ export const SECONDARY_TYPE_MAX_GAP = 2;
  * site ever moves to another domain.
  */
 export const SITE_URL = "https://kolorb.vercel.app";
+
+/**
+ * How long to wait (in milliseconds) after an option is picked before moving
+ * to the next question. Long enough to see the option highlight, short enough
+ * not to feel slow.
+ */
+export const AUTO_ADVANCE_DELAY_MS = 250;
