@@ -3,6 +3,17 @@
     "title": "個人色彩測試 | 四季色彩型 kolorb",
     "description": "回答 10 題,找出最接近你的四季色彩型。結果是初步參考,不是專業診斷。"
   },
+  "SharedResult": {
+    "heading": "分享的個人色彩結果",
+    "cta": "我也來測測看",
+    "metaTitle": "{season} | 個人色彩測試 kolorb"
+  },
+  "Share": {
+    "button": "分享結果",
+    "text": "我測出的個人色彩是{season},你也來測測看!",
+    "copied": "已複製連結",
+    "failed": "無法複製,請自行複製網址"
+  },
   "HomePage": {
     "title": "個人色彩測試",
     "description": "回答 10 題,找出最接近你的四季色彩型。結果是初步參考,不是專業診斷。",

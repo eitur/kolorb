@@ -19,3 +19,9 @@ export const SITE_URL = "https://kolorb.vercel.app";
  * not to feel slow.
  */
 export const AUTO_ADVANCE_DELAY_MS = 250;
+
+/**
+ * How long (in milliseconds) the "link copied" / "could not copy" message
+ * stays visible next to the share button.
+ */
+export const SHARE_STATUS_VISIBLE_MS = 2500;

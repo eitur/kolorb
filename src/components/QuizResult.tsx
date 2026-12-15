@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { SEASON_PALETTES } from "@/data/seasonPalettes";
 import type { ScoringResult } from "@/lib/scoring";
+import SeasonSwatches from "./SeasonSwatches";
+import ShareResultButton from "./ShareResultButton";
 
 export default function QuizResult({
   result,
@@ -21,23 +22,18 @@ export default function QuizResult({
       </h2>
       <p className="text-zinc-600">{t(`seasons.${result.primary}.description`)}</p>
 
-      {/* Decorative: the result is already stated in words above. The faint
-          ring keeps very light colors visible against the white page. */}
-      <ul aria-hidden="true" className="mt-2 flex gap-3">
-        {SEASON_PALETTES[result.primary].map((color) => (
-          <li
-            key={color}
-            className="size-10 rounded-full ring-1 ring-black/10"
-            style={{ backgroundColor: color }}
-          />
-        ))}
-      </ul>
+      <SeasonSwatches season={result.primary} />
 
       {result.secondary && (
         <p className="text-sm text-zinc-500">
           {t("secondary", { season: t(`seasons.${result.secondary}.name`) })}
         </p>
       )}
+
+      {/* Shares only the primary season; the "also close to" type is not included. */}
+      <div className="mt-4">
+        <ShareResultButton season={result.primary} />
+      </div>
 
       <p className="mt-2 text-xs text-zinc-400">{t("disclaimer")}</p>
 
